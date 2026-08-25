@@ -1,0 +1,19 @@
+{
+  "name": "bmw-m3-evo",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "simple-icons": "^16.28.0",
+    "vite": "^5.0.0"
+  },
+  "dependencies": {
+    "lucide-react": "^1.34.0",
+    "three": "^0.185.1"
+  }
+}

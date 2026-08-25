@@ -1,0 +1,6 @@
+{
+  "name": "BMW M3 E36 Showcase",
+  "description": "A scroll-animated tribute to the legendary BMW M3 E36.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

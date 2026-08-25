@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BMW M3 E36 | The Legend</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700;900&family=Space+Grotesk:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    
+    <!-- GSAP for Animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    
+    <!-- Three.js for 3D Model -->
+    
+    <!-- Lenis for Smooth Scrolling -->
+    <script src="https://unpkg.com/@studio-freight/lenis@1.0.39/dist/lenis.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            dark: '#000000',
+                            light: '#e0e0e0',
+                            accent: '#E7222E', // BMW M Red
+                            mblue: '#003399', // BMW M Dark Blue
+                            mlightblue: '#0062AD', // BMW M Light Blue
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-brand-dark text-brand-light font-sans overflow-x-hidden selection:bg-brand-accent selection:text-white">
+
+    <!-- Scroll Progress Bar -->
+    <div id="scroll-progress" class="fixed top-0 left-0 w-full h-[3px] bg-gradient-to-r from-brand-mlightblue via-brand-mblue to-brand-accent z-[100] origin-left scale-x-0"></div>
+
+    <!-- Glowing Background Ambient Orbs (M Colors) -->
+    <div class="fixed top-0 left-0 w-full h-full pointer-events-none z-0 overflow-hidden">
+        <div class="absolute top-[-10%] left-[-10%] w-96 h-96 bg-brand-mlightblue rounded-full blur-[150px] opacity-[0.07] mix-blend-screen orb-1"></div>
+        <div class="absolute top-[40%] right-[-10%] w-96 h-96 bg-brand-mblue rounded-full blur-[150px] opacity-[0.07] mix-blend-screen orb-2"></div>
+        <div class="absolute bottom-[-10%] left-[20%] w-96 h-96 bg-brand-accent rounded-full blur-[150px] opacity-[0.05] mix-blend-screen orb-3"></div>
+    </div>
+
+    <!-- 3D Car Model Container -->
+    <div class="fixed top-24 left-4 md:left-8 w-32 h-32 md:w-48 md:h-48 z-[60] group/model pointer-events-none">
+        <canvas id="car-canvas" class="w-full h-full"></canvas>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 px-6 py-4 flex justify-between items-center mix-blend-difference">
+        <div class="flex items-center">
+            <div class="flex flex-col">
+                <span class="text-white font-bold tracking-[0.2em] uppercase leading-none">Tesla Edition</span>
+                <span class="text-[8px] uppercase tracking-[0.3em] text-white/60 mt-1">by Abdulrahman Hassan</span>
+            </div>
+        </div>
+        <div class="flex space-x-4 sm:space-x-8 text-[9px] sm:text-[10px] md:text-xs uppercase tracking-[0.2em] font-medium text-white/60">
+            <a href="#overview" class="hover:text-white transition-colors nav-link"><span data-i18n="nav_overview">Overview</span></a>
+            <a href="#specs" class="hover:text-white transition-colors nav-link"><span data-i18n="nav_specs">Specs</span></a>
+            <a href="#gallery" class="hover:text-white transition-colors nav-link"><span data-i18n="nav_gallery">Gallery</span></a>
+            <!-- Language Dropdown -->
+            <div class="relative cursor-pointer ml-4 md:ml-8 flex items-center z-[200]">
+                <button onclick="document.getElementById('lang-menu').classList.toggle('hidden')" class="focus:outline-none flex items-center">
+                    <svg class="w-4 h-4 text-white/60 hover:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </button>
+                <div id="lang-menu" class="hidden absolute right-0 top-full mt-2 w-32 bg-black/90 backdrop-blur-md border border-white/10 rounded-lg shadow-xl text-[10px] uppercase font-bold tracking-widest flex flex-col overflow-y-auto max-h-64">
+                    <button onclick="window.setLanguage('en'); document.getElementById('lang-menu').classList.add('hidden')" class="text-left px-4 py-3 text-white/60 hover:text-white hover:bg-white/5 transition-colors">English</button>
+                    <button onclick="window.setLanguage('de'); document.getElementById('lang-menu').classList.add('hidden')" class="text-left px-4 py-3 text-white/60 hover:text-white hover:bg-white/5 transition-colors">Deutsch</button>
+                    <button onclick="window.setLanguage('fr'); document.getElementById('lang-menu').classList.add('hidden')" class="text-left px-4 py-3 text-white/60 hover:text-white hover:bg-white/5 transition-colors">Français</button>
+                    <button onclick="window.setLanguage('ar'); document.getElementById('lang-menu').classList.add('hidden')" class="text-left px-4 py-3 text-white/60 hover:text-white hover:bg-white/5 transition-colors">العربية</button>
+                    <button onclick="window.setLanguage('ja'); document.getElementById('lang-menu').classList.add('hidden')" class="text-left px-4 py-3 text-white/60 hover:text-white hover:bg-white/5 transition-colors">日本語</button>
+                    <button onclick="window.setLanguage('zh'); document.getElementById('lang-menu').classList.add('hidden')" class="text-left px-4 py-3 text-white/60 hover:text-white hover:bg-white/5 transition-colors">中文</button>
+                    <button onclick="window.setLanguage('ko'); document.getElementById('lang-menu').classList.add('hidden')" class="text-left px-4 py-3 text-white/60 hover:text-white hover:bg-white/5 transition-colors">한국어</button>
+                    <button onclick="window.setLanguage('ru'); document.getElementById('lang-menu').classList.add('hidden')" class="text-left px-4 py-3 text-white/60 hover:text-white hover:bg-white/5 transition-colors">Русский</button>
+                    <button onclick="window.setLanguage('es'); document.getElementById('lang-menu').classList.add('hidden')" class="text-left px-4 py-3 text-white/60 hover:text-white hover:bg-white/5 transition-colors">Español</button>
+                    <button onclick="window.setLanguage('pt'); document.getElementById('lang-menu').classList.add('hidden')" class="text-left px-4 py-3 text-white/60 hover:text-white hover:bg-white/5 transition-colors">Português</button>
+                    <button onclick="window.setLanguage('hi'); document.getElementById('lang-menu').classList.add('hidden')" class="text-left px-4 py-3 text-white/60 hover:text-white hover:bg-white/5 transition-colors">हिन्दी</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="relative h-screen w-full flex items-center justify-center overflow-hidden">
+        <div class="absolute inset-0 z-0">
+            <img src="pic1.jpg" alt="BMW M3 E36 Hero" class="w-full h-full object-cover object-center opacity-40 scale-105 hero-img" />
+            <div class="absolute inset-0 bg-gradient-to-b from-transparent via-brand-dark/50 to-brand-dark"></div>
+        </div>
+
+        <div class="relative z-10 text-center px-4 flex flex-col items-center mt-20 md:mt-0">
+            <div class="overflow-hidden mb-6">
+                <div class="flex items-center space-x-3 hero-text">
+                    <div class="h-px w-8 md:w-12 bg-white/20"></div>
+                    <span class="block text-[10px] md:text-xs uppercase tracking-[0.4em] text-white/50"><span data-i18n="stealth_evo">Stealth Evolution</span></span>
+                    <div class="h-px w-8 md:w-12 bg-white/20"></div>
+                </div>
+            </div>
+            <div class="overflow-hidden">
+                <h1 class="text-6xl md:text-[10rem] font-black tracking-tighter uppercase text-transparent bg-clip-text bg-gradient-to-b from-white to-white/40 font-display hero-title leading-none">
+                    M POWER
+                </h1>
+            </div>
+            <div class="overflow-hidden mt-6">
+                <p class="text-lg md:text-2xl text-white/60 font-light tracking-wide hero-text max-w-xl mx-auto">
+                    The ultimate driving machine. Uncompromising precision wrapped in an iconic dark silhouette.
+                </p>
+            </div>
+            
+            <div class="mt-16 overflow-hidden hero-btn">
+                <div class="flex items-center space-x-2 animate-bounce opacity-50 pointer-events-none">
+                    <span class="text-xs uppercase tracking-widest text-white/40">Scroll</span>
+                    <svg class="w-4 h-4 text-white/40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Horizontal Marquee Separator -->
+    <div class="py-8 border-y border-white/5 overflow-hidden flex items-center relative z-10 bg-brand-dark/80 backdrop-blur-md">
+        <div class="marquee-inner whitespace-nowrap flex space-x-12 items-center">
+            <span class="text-6xl md:text-8xl font-black text-outline uppercase tracking-tighter">///M POWER</span>
+            <span class="text-6xl md:text-8xl font-black text-outline uppercase tracking-tighter">EFFICIENCY</span>
+            <span class="text-6xl md:text-8xl font-black text-outline uppercase tracking-tighter">///M POWER</span>
+            <span class="text-6xl md:text-8xl font-black text-outline uppercase tracking-tighter">EFFICIENCY</span>
+            <span class="text-6xl md:text-8xl font-black text-outline uppercase tracking-tighter">///M POWER</span>
+            <span class="text-6xl md:text-8xl font-black text-outline uppercase tracking-tighter">EFFICIENCY</span>
+        </div>
+    </div>
+
+    <!-- Overview Section (Sticky Split Layout) -->
+    <section id="overview" class="relative z-10">
+        <div class="max-w-[1600px] mx-auto px-6 md:px-12 flex flex-col lg:flex-row items-start pt-24 pb-32 gap-16 lg:gap-24">
+            
+            <!-- Scrolling Content Full Width (Removed Sticky) -->
+            <div class="w-full flex flex-col items-center space-y-32 py-12">
+                <div class="w-full max-w-4xl text-center anim-fade-up">
+                    <h2 class="text-5xl md:text-7xl font-black italic uppercase leading-tight tracking-tighter mb-8 font-display text-transparent bg-clip-text bg-gradient-to-b from-white to-white/50 -skew-x-6 transform">
+                        The Dark <br/><span class="text-brand-accent">Knight.</span>
+                    </h2>
+                    <p class="text-lg md:text-xl text-white/60 leading-relaxed font-light">
+                        Departing from the box flares of its predecessor, the E36 introduced a sophisticated wedge shape. In black, it becomes a stealthy predator on the road—understated, aggressive, and perfectly proportioned.
+                    </p>
+                </div>
+
+                <div class="w-full max-w-5xl anim-fade-up">
+                    <div class="w-full aspect-[16/9] md:aspect-[21/9] rounded-xl overflow-hidden mb-8 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.8)]">
+                        <img src="pic2.jpg" alt="BMW M3 E36 Parked" class="w-full h-full object-cover parallax-img" />
+                    </div>
+                </div>
+
+                <div class="w-full max-w-4xl text-center anim-fade-up">
+                    <h3 class="text-3xl md:text-5xl font-black italic uppercase tracking-tighter mb-4 font-display text-transparent bg-clip-text bg-gradient-to-b from-white to-white/50 -skew-x-6 transform">Aerodynamic Mastery</h3>
+                    <p class="text-lg text-white/60 leading-relaxed font-light mb-8">
+                        Every line serves a purpose. The M-specific mirrors, the sculpted front bumper, and the subtle rear spoiler work in harmony to reduce lift and drag, offering stability at high speeds even in harsh conditions.
+                    </p>
+                    <div class="w-full aspect-[16/9] rounded-xl overflow-hidden shadow-[0_25px_50px_-12px_rgba(0,0,0,0.8)]">
+                        <img src="pic3.jpg" alt="BMW M3 E36 Rain" class="w-full h-full object-cover" />
+                    </div>
+                </div>
+
+                <div class="w-full max-w-4xl text-center anim-fade-up">
+                    <h3 class="text-3xl md:text-5xl font-black italic uppercase tracking-tighter mb-4 font-display text-transparent bg-clip-text bg-gradient-to-b from-white to-white/50 -skew-x-6 transform">Signature Illumination</h3>
+                    <p class="text-lg text-white/60 leading-relaxed font-light mb-8">
+                        The menacing gaze of the halo rings cutting through the dark. A technological and aesthetic signature that gives the E36 an unmistakable presence in the rear-view mirror of anyone ahead.
+                    </p>
+                    <div class="w-full aspect-[16/9] rounded-xl overflow-hidden shadow-[0_25px_50px_-12px_rgba(0,0,0,0.8)]">
+                        <img src="pic4.jpg" alt="BMW M3 E36 Front Lights" class="w-full h-full object-cover" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Engine Deep Dive Section -->
+    <section id="engine" class="py-32 relative z-10 border-t border-white/5 bg-gradient-to-b from-brand-dark to-black overflow-hidden">
+        <div class="max-w-[1600px] mx-auto px-6 md:px-12 flex flex-col items-center">
+            
+            <div class="text-center mb-16 anim-fade-up">
+                <span class="text-[10px] uppercase tracking-widest text-brand-accent mb-2 block font-bold"><span data-i18n="the_heart">The Heart</span></span>
+                <h2 class="text-5xl md:text-7xl font-black italic uppercase tracking-tighter font-display mb-4 text-transparent bg-clip-text bg-gradient-to-b from-white to-white/50 -skew-x-6 transform">S50B32</h2>
+                <p class="text-white/50 font-light max-w-2xl mx-auto text-lg">
+                    <span data-i18n="heart_desc">The European 3.2-liter evolution. An engineering masterpiece pushing 100 horsepower per liter naturally aspirated.</span>
+                </p>
+            </div>
+
+            <!-- AI Engine Image (Clickable) -->
+            <div id="engine-trigger" class="relative w-full max-w-5xl mx-auto anim-fade-up drop-shadow-[0_35px_35px_rgba(0,0,0,0.8)] z-10 cursor-pointer group">
+                <img src="s50b32_engine_stealth.jpg" alt="BMW M3 S50B32 Engine" class="w-full h-auto rounded-xl shadow-2xl shadow-black border border-white/10 mix-blend-lighten transition-transform duration-700 group-hover:scale-[1.02]" />
+                
+                <!-- Overlay glow to integrate with background -->
+                <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent group-hover:via-black/40 transition-all duration-500"></div>
+                
+                <!-- Static Click Here Indicator at Top Right/Side -->
+                <div class="absolute top-6 right-6 md:top-8 md:right-8 bg-black/90 backdrop-blur-md border border-brand-accent/30 text-white px-4 py-2 rounded uppercase tracking-widest text-[10px] font-bold shadow-xl flex items-center space-x-2 z-20">
+                    <span data-i18n="click_here">Click Here</span>
+                    <svg class="w-3 h-3 text-brand-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                </div>
+            </div>
+
+            <!-- Engine Details Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mt-16 w-full max-w-5xl z-20">
+                <div class="text-center p-6 border-t border-brand-mlightblue/50 bg-white/[0.02] rounded-b-lg anim-fade-up">
+                    <h4 class="text-brand-mlightblue font-bold text-xl mb-2">VANOS System</h4>
+                    <p class="text-white/60 text-sm">Variable valve timing architecture that dynamically alters camshaft phasing to dramatically flatten the torque curve.</p>
+                </div>
+                <div class="text-center p-6 border-t border-brand-mblue/50 bg-white/[0.02] rounded-b-lg anim-fade-up">
+                    <h4 class="text-brand-mblue font-bold text-xl mb-2">Advanced Intake</h4>
+                    <p class="text-white/60 text-sm">A highly tuned intake manifold and throttle system delivering instantaneous, razor-sharp throttle response across the rev range.</p>
+                </div>
+                <div class="text-center p-6 border-t border-brand-accent/50 bg-white/[0.02] rounded-b-lg anim-fade-up">
+                    <h4 class="text-brand-accent font-bold text-xl mb-2">High-Revving</h4>
+                    <p class="text-white/60 text-sm"><span data-i18n="high_rev_desc"><span data-i18n="high_rev_desc">A soaring redline paired with a lightweight valvetrain and forged internals built for high-revving durability and smooth power delivery.</span></span></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Specs Section -->
+    <section id="specs" class="py-32 relative z-10 border-t border-white/5 bg-black/50 backdrop-blur-3xl">
+        <div class="max-w-7xl mx-auto px-6 md:px-12 relative">
+            <div class="text-center mb-24 anim-fade-up">
+                <div class="italic font-black flex justify-center items-center text-5xl mb-4 tracking-tighter -skew-x-12 transform">
+                    <span class="text-brand-mlightblue -mr-1">/</span>
+                    <span class="text-brand-mblue -mr-1">/</span>
+                    <span class="text-brand-accent mr-3">/</span>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-white to-white/80">POWER</span>
+                </div>
+                <h2 class="text-4xl md:text-6xl font-black italic uppercase tracking-tighter font-display text-transparent bg-clip-text bg-gradient-to-b from-white to-white/50 -skew-x-6 transform">S50B32 Specifications</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-8">
+                <!-- Spec Cards with exact play-reverse animations -->
+                <div class="p-8 border border-white/5 rounded-xl hover:border-brand-accent transition-colors duration-500 bg-white/[0.01] anim-card">
+                    <span class="text-[10px] uppercase tracking-widest text-brand-accent mb-2 block font-bold"><span data-i18n="spec_engine"><span data-i18n="spec_engine">Engine</span></span></span>
+                    <h3 class="text-2xl font-medium tracking-tight mb-2">3.2L I-6</h3>
+                    <p class="text-sm text-white/50 font-light"><span data-i18n="spec_engine_desc"><span data-i18n="spec_engine_desc">DOHC 24V VANOS</span></span></p>
+                </div>
+                <div class="p-8 border border-white/5 rounded-xl hover:border-brand-mblue transition-colors duration-500 bg-white/[0.01] anim-card">
+                    <span class="text-[10px] uppercase tracking-widest text-brand-mblue mb-2 block font-bold"><span data-i18n="spec_arch"><span data-i18n="spec_arch">Architecture</span></span></span>
+                    <h3 class="text-2xl font-medium tracking-tight mb-2">Inline-6</h3>
+                    <p class="text-sm text-white/50 font-light"><span data-i18n="spec_arch_desc"><span data-i18n="spec_arch_desc">Naturally Aspirated</span></span></p>
+                </div>
+                <div class="p-8 border border-white/5 rounded-xl hover:border-brand-mlightblue transition-colors duration-500 bg-white/[0.01] anim-card">
+                    <span class="text-[10px] uppercase tracking-widest text-brand-mlightblue mb-2 block font-bold"><span data-i18n="spec_trans"><span data-i18n="spec_trans">Transmission</span></span></span>
+                    <h3 class="text-2xl font-medium tracking-tight mb-2">Manual</h3>
+                    <p class="text-sm text-white/50 font-light"><span data-i18n="spec_trans_desc"><span data-i18n="spec_trans_desc">Rear Wheel Drive</span></span></p>
+                </div>
+                <div class="p-8 border border-white/5 rounded-xl hover:border-white/50 transition-colors duration-500 bg-white/[0.01] anim-card">
+                    <span class="text-[10px] uppercase tracking-widest text-white/40 mb-2 block font-bold"><span data-i18n="spec_speed"><span data-i18n="spec_speed">Top Speed</span></span></span>
+                    <h3 class="text-2xl font-medium tracking-tight mb-2">250 km/h</h3>
+                    <p class="text-sm text-white/50 font-light"><span data-i18n="spec_speed_desc"><span data-i18n="spec_speed_desc">Electronically Limited</span></span></p>
+                </div>
+                <!-- Extra Spec Cards added -->
+                <div class="p-8 border border-white/5 rounded-xl hover:border-brand-accent transition-colors duration-500 bg-white/[0.01] anim-card">
+                    <span class="text-[10px] uppercase tracking-widest text-brand-accent mb-2 block font-bold"><span data-i18n="spec_power"><span data-i18n="spec_power">Power</span></span></span>
+                    <h3 class="text-2xl font-medium tracking-tight mb-2">321 HP</h3>
+                    <p class="text-sm text-white/50 font-light"><span data-i18n="spec_power_desc"><span data-i18n="spec_power_desc">@ 7,400 RPM</span></span></p>
+                </div>
+                <div class="p-8 border border-white/5 rounded-xl hover:border-brand-mblue transition-colors duration-500 bg-white/[0.01] anim-card">
+                    <span class="text-[10px] uppercase tracking-widest text-brand-mblue mb-2 block font-bold"><span data-i18n="spec_torque"><span data-i18n="spec_torque">Torque</span></span></span>
+                    <h3 class="text-2xl font-medium tracking-tight mb-2">350 Nm</h3>
+                    <p class="text-sm text-white/50 font-light"><span data-i18n="spec_torque_desc"><span data-i18n="spec_torque_desc">@ 3,250 RPM</span></span></p>
+                </div>
+                <div class="p-8 border border-white/5 rounded-xl hover:border-brand-mlightblue transition-colors duration-500 bg-white/[0.01] anim-card">
+                    <span class="text-[10px] uppercase tracking-widest text-brand-mlightblue mb-2 block font-bold"><span data-i18n="spec_accel"><span data-i18n="spec_accel">Acceleration</span></span></span>
+                    <h3 class="text-2xl font-medium tracking-tight mb-2">0-100: 5.5s</h3>
+                    <p class="text-sm text-white/50 font-light"><span data-i18n="spec_accel_desc"><span data-i18n="spec_accel_desc">Precision Launch</span></span></p>
+                </div>
+                <div class="p-8 border border-white/5 rounded-xl hover:border-white/50 transition-colors duration-500 bg-white/[0.01] anim-card">
+                    <span class="text-[10px] uppercase tracking-widest text-white/40 mb-2 block font-bold"><span data-i18n="spec_weight"><span data-i18n="spec_weight">Curb Weight</span></span></span>
+                    <h3 class="text-2xl font-medium tracking-tight mb-2">1,460 kg</h3>
+                    <p class="text-sm text-white/50 font-light"><span data-i18n="spec_weight_desc"><span data-i18n="spec_weight_desc">Lightweight Chassis</span></span></p>
+                </div>
+            </div>
+            
+            <div class="mt-16 w-full h-[50vh] rounded-2xl overflow-hidden relative parallax-container anim-fade-up">
+                 <img src="pic5.jpg" alt="Engine and Stance" class="w-full h-full object-cover parallax-img" />
+                 <div class="absolute inset-0 bg-brand-dark/40"></div>
+                 <div class="absolute bottom-8 left-8">
+                     <span class="text-xs uppercase tracking-widest text-white/80 bg-black/50 px-4 py-2 rounded-full backdrop-blur-md border border-white/10"><span data-i18n="flawless_balance">Flawless Balance</span></span>
+                 </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Masonry Image Gallery -->
+    <section id="gallery" class="py-32 px-6 md:px-12 max-w-[1600px] mx-auto relative z-10">
+        <div class="text-center mb-16 anim-fade-up">
+            <h2 class="text-4xl md:text-6xl font-black italic uppercase tracking-tighter font-display mb-4 text-transparent bg-clip-text bg-gradient-to-b from-white to-white/50 -skew-x-6 transform">Aesthetic Archive</h2>
+            <p class="text-white/50 font-light max-w-lg mx-auto"><span data-i18n="gal_desc"><span data-i18n="gal_desc">A visual tribute to the stealthy silhouette of the E36.</span></span></p>
+        </div>
+
+        <!-- Featured Photo (User's Pick) -->
+        <div class="w-full mb-12 rounded-2xl overflow-hidden shadow-[0_25px_50px_-12px_rgba(0,0,0,0.8)] relative anim-fade-up group">
+            <img src="pic6.jpg" alt="Featured BMW M3 E36" class="w-full h-auto max-h-[80vh] object-cover transition-transform duration-1000 group-hover:scale-105" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+        </div>
+
+        <!-- CSS Grid Masonry for Mobile & Desktop -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+            
+            <div class="rounded-xl overflow-hidden relative group anim-slide-left h-80 sm:h-96 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.8)]">
+                <img src="pic7.jpg" alt="E36 Blue Halo" class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110" />
+            </div>
+            
+            <div class="rounded-xl overflow-hidden relative group anim-slide-right h-80 sm:h-96 sm:mt-12 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.8)]">
+                <img src="pic8.jpg" alt="E36 Side Profile" class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110" />
+            </div>
+            
+            <div class="rounded-xl overflow-hidden relative group anim-slide-left h-80 sm:h-96 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.8)]">
+                <img src="pic9.jpg" alt="E36 Stance" class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110" />
+            </div>
+
+            <div class="rounded-xl overflow-hidden relative group anim-slide-right h-80 sm:h-96 lg:col-span-2 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.8)]">
+                <img src="pic10.jpg" alt="E36 Garage" class="w-full h-full object-cover object-center transition-transform duration-1000 group-hover:scale-110" />
+            </div>
+
+            <div class="rounded-xl overflow-hidden relative group anim-slide-left h-80 sm:h-96 sm:mt-12 lg:mt-0 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.8)]">
+                <img src="pic1.jpg" alt="E36 Night Rain" class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110" />
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-16 border-t border-white/10 text-center relative z-10 overflow-hidden bg-black">
+        <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-full max-w-3xl h-64 bg-gradient-to-t from-brand-accent/10 to-transparent blur-3xl pointer-events-none"></div>
+        
+        <div class="italic font-black flex justify-center items-center text-5xl mb-6 tracking-tighter -skew-x-12 transform">
+            <span class="text-brand-mlightblue -mr-1">/</span>
+            <span class="text-brand-mblue -mr-1">/</span>
+            <span class="text-brand-accent mr-3">/</span>
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-white to-white/80">M</span>
+        </div>
+        <p class="text-[10px] uppercase tracking-[0.4em] text-white/50 mb-4"><span data-i18n="curated_heritage">Curated Heritage | 1995-1999</span></p>
+        <p class="text-xs font-light text-white/30">&copy; BMW M3 E36 Stealth Archive.</p>
+    </footer>
+
+    <!-- Engine Modal -->
+    <div id="engine-modal" class="fixed inset-0 z-[1000] hidden items-center justify-center opacity-0 pointer-events-none">
+        <div class="absolute inset-0 bg-black/90 backdrop-blur-xl modal-bg cursor-pointer"></div>
+        <div class="relative w-full max-w-5xl h-[85vh] md:h-[80vh] bg-brand-dark border border-white/10 rounded-2xl shadow-2xl shadow-brand-accent/20 overflow-hidden flex flex-col modal-content translate-y-8 mx-4 md:mx-0">
+            <!-- Modal Header -->
+            <div class="flex justify-between items-center p-6 border-b border-white/5 bg-black z-10 shrink-0">
+                <div class="flex items-center space-x-3">
+                    <span class="text-brand-accent font-black tracking-widest uppercase">/// S50B32</span>
+                    <span class="text-white/50 text-sm hidden md:block"><span data-i18n="mod_title"><span data-i18n="mod_title">Mechanical Deep Dive</span></span></span>
+                </div>
+                <button id="close-modal" class="text-white/50 hover:text-white transition-colors p-2 cursor-pointer bg-white/5 rounded-full hover:bg-brand-accent">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            
+            <!-- Modal Scrollable Body -->
+            <div class="overflow-y-auto flex-1 p-6 md:p-12 space-y-24 no-scrollbar relative" data-lenis-prevent>
+                
+                <!-- Intro -->
+                <div class="text-center max-w-3xl mx-auto">
+                    <h3 class="text-3xl md:text-5xl font-display font-bold uppercase mb-4 text-white"><span data-i18n="mod_perf"><span data-i18n="mod_perf">Mechanical Perfection</span></span></h3>
+                    <p class="text-white/60 text-lg font-light leading-relaxed"><span data-i18n="mod_perf_desc"><span data-i18n="mod_perf_desc">Explore the internal architecture that made this generation's inline-6 a legend. An uncompromising blend of high-revving dynamics and relentless naturally aspirated performance.</span></span></p>
+                </div>
+
+                <!-- Component 1: VANOS -->
+                <div class="flex flex-col md:flex-row items-center gap-12">
+                    <div class="w-full md:w-1/2">
+                        <img src="s50b32_vanos.jpg" alt="VANOS System" class="w-full rounded-xl shadow-[0_25px_50px_-12px_rgba(0,0,0,0.8)] border border-white/5 mix-blend-lighten" />
+                    </div>
+                    <div class="w-full md:w-1/2">
+                        <span class="text-xs uppercase tracking-widest text-brand-mlightblue font-bold block mb-2"><span data-i18n="mod_timing"><span data-i18n="mod_timing">Timing System</span></span></span>
+                        <h4 class="text-3xl font-display font-bold mb-4 text-white"><span data-i18n="mod_vanos"><span data-i18n="mod_vanos">VANOS Architecture</span></span></h4>
+                        <p class="text-white/60 text-lg font-light leading-relaxed"><span data-i18n="mod_vanos_desc"><span data-i18n="mod_vanos_desc">BMW's variable valve timing system dynamically alters camshaft phasing to dramatically flatten the torque curve. This provides immediate, savage pulling power at any RPM while maintaining a smooth idle and excellent low-end drivability.</span></span></p>
+                    </div>
+                </div>
+
+                <!-- Component 2: Intake -->
+                <div class="flex flex-col md:flex-row-reverse items-center gap-12 pb-12">
+                    <div class="w-full md:w-1/2">
+                        <img src="s50b32_itb.jpg" alt="Intake System" class="w-full rounded-xl shadow-[0_25px_50px_-12px_rgba(0,0,0,0.8)] border border-white/5 mix-blend-lighten" />
+                    </div>
+                    <div class="w-full md:w-1/2">
+                        <span class="text-xs uppercase tracking-widest text-brand-mblue font-bold block mb-2"><span data-i18n="mod_intake"><span data-i18n="mod_intake">Air Intake</span></span></span>
+                        <h4 class="text-3xl font-display font-bold mb-4 text-white"><span data-i18n="mod_prec"><span data-i18n="mod_prec">Precision Intake System</span></span></h4>
+                        <p class="text-white/60 text-lg font-light leading-relaxed"><span data-i18n="mod_prec_desc"><span data-i18n="mod_prec_desc">A free-flowing intake architecture meticulously tuned to maximize airflow velocity. By optimizing the air path directly into the combustion chambers, it delivers the telepathic throttle response and intoxicating induction howl the M3 is famous for.</span></span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- GSAP Animation Script -->
+    <script type="module" src="script.js"></script>
+</body>
+</html>
